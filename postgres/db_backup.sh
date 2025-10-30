@@ -1,11 +1,20 @@
 #!/bin/bash
 
-set -e
 
-CONTAINER_ID=$(docker ps -q --filter name=postgres-1)
+# Set the PostgreSQL connection details
+PG_HOST=postgres
+PG_PORT=5432
+PG_USER=postgres
+PG_PASSWORD=1518
+DATABASE_NAME=c2s_dev_test
+
+# Set the backup directory
+BACKUP_DIR=/postgres
+
+
+TIMESTAMP=$(date +"%Y-%m-%d-%H-%M-%S") 
 echo "Backing up..."
-if [[ ! -z $CONTAINER_ID ]]; then
-    docker exec $CONTAINER_ID pg_dumpall -U postgres -f /backup.sql
-    docker cp $CONTAINER_ID:/backup.sql ./backup.sql
-fi
+
+pg_dump -h $PG_HOST -p $PG_PORT -U $PG_USER -d $DATABASE_NAME -w > $BACKUP_DIR/backup_$TIMESTAMP.sql
+
 echo "Backup created"
